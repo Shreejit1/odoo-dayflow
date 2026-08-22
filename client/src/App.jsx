@@ -1,10 +1,7 @@
+import EmployeeDashboard from "./pages/EmployeeDashboard";
+
 function App() {
-  return (
-    <div>
-      <h1>Dayflow</h1>
-      <p>Human Resource Management System</p>
-    </div>
-  );
+  return <EmployeeDashboard />;
 }
 
 export default App;
