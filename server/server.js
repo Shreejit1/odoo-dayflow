@@ -1,14 +1,22 @@
 const express = require("express");
 const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
+const connectDB = require("./config/db");
+const employeeRoutes = require("./routes/employeeRoutes");
+const leaveRoutes = require("./routes/leaveRoutes");
 require("dotenv").config();
 
 const app = express();
 
+connectDB();
+
 app.use(cors());
 app.use(express.json());
+app.use("/api/employees", employeeRoutes);
 app.use("/api/auth", authRoutes);
-
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api/leaves", leaveRoutes);
 app.get("/", (req, res) => {
   res.json({
     message: "Dayflow API is running",

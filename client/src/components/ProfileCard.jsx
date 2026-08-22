@@ -1,13 +1,30 @@
-function ProfileCard() {
-  return (
-    <section>
-      <h2>My Profile</h2>
+function ProfileCard({ user, onViewProfile }) {
+  if (!user) {
+    return null;
+  }
 
-      <p>Name: Employee Name</p>
-      <p>Employee ID: EMP001</p>
-      <p>Department: Engineering</p>
-      <p>Position: Software Developer</p>
-    </section>
+  return (
+    <div className="profile-card">
+      <div className="profile-avatar">
+        {user.name?.charAt(0).toUpperCase()}
+      </div>
+
+      <div>
+        <h3>{user.name}</h3>
+
+        <p>
+          {user.designation || "Employee"}
+        </p>
+
+        <p>
+          {user.department || "Department not assigned"}
+        </p>
+      </div>
+
+      <button onClick={onViewProfile}>
+        View Profile
+      </button>
+    </div>
   );
 }
 

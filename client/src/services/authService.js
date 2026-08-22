@@ -11,3 +11,18 @@ export const loginUser = async (credentials) => {
 
   return response.data;
 };
+
+export const getCurrentUser = async () => {
+  const response = await api.get("/auth/me");
+
+  return response.data;
+};
+
+export const updateProfile = async (profileData) => {
+  const response = await api.put(
+    "/employees/profile",
+    profileData
+  );
+
+  return response.data;
+};

@@ -25,13 +25,18 @@ const attendanceSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["Present", "Absent", "Half-day", "Leave"],
+      enum: ["Present", "Absent", "Half Day", "Leave"],
       default: "Absent",
     },
   },
   {
     timestamps: true,
   }
+);
+
+attendanceSchema.index(
+  { employee: 1, date: 1 },
+  { unique: true }
 );
 
 module.exports = mongoose.model("Attendance", attendanceSchema);
