@@ -1,9 +1,11 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
 import EmployeeProfile from "./pages/EmployeeProfile";
+import Attendance from "./pages/Attendance";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -34,6 +36,15 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+            path="/attendance"
+             element={
+              <ProtectedRoute>
+              <Attendance />
+           </ProtectedRoute>
+               }
+          />
 
         <Route path="*" element={<NotFound />} />
       </Routes>
