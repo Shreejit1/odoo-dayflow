@@ -1,6 +1,7 @@
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
+import HRStats from "../components/HRStats";
 import HRLeaveRequests from "../components/HRLeaveRequests";
 import EmployeeList from "../components/EmployeeList";
 import HRAttendance from "../components/HRAttendance";
@@ -34,6 +35,7 @@ function HRDashboard() {
 
       <main>
 
+        {/* Welcome */}
         <section className="welcome-section">
           <h2>
             Welcome, {user.name}
@@ -44,15 +46,23 @@ function HRDashboard() {
           </p>
         </section>
 
+        {/* HR Statistics */}
+        <HRStats />
+
+        {/* Overview Cards */}
         <section className="dashboard-grid">
 
           <div className="dashboard-card">
             <h3>Employees</h3>
-            <p>View all employees.</p>
+
+            <p>
+              View and manage all employees.
+            </p>
           </div>
 
           <div className="dashboard-card">
             <h3>Attendance</h3>
+
             <p>
               Monitor employee attendance.
             </p>
@@ -60,6 +70,7 @@ function HRDashboard() {
 
           <div className="dashboard-card">
             <h3>Leave Management</h3>
+
             <p>
               Review employee leave requests.
             </p>
@@ -67,10 +78,13 @@ function HRDashboard() {
 
         </section>
 
+        {/* Employee Management */}
         <EmployeeList />
 
+        {/* Attendance Management */}
         <HRAttendance />
 
+        {/* Leave Management */}
         <HRLeaveRequests />
 
       </main>
