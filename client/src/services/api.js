@@ -22,4 +22,13 @@ api.interceptors.request.use(
   }
 );
 
+export const updateProfile = async (profileData) => {
+  const response = await api.put(
+    "/employees/profile",
+    profileData
+  );
+
+  return response.data;
+};
+
 export default api;

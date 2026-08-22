@@ -1,11 +1,22 @@
-import { createContext, useContext, useState } from "react";
-import { loginUser, registerUser } from "../services/authService";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  loginUser,
+  registerUser,
+  getCurrentUser,
+} from "../services/authService";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("dayflow_user");
+
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
@@ -13,11 +24,46 @@ export const AuthProvider = ({ children }) => {
     return localStorage.getItem("dayflow_token");
   });
 
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadUser = async () => {
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await getCurrentUser();
+
+        setUser(data.user);
+
+        localStorage.setItem(
+          "dayflow_user",
+          JSON.stringify(data.user)
+        );
+      } catch (error) {
+        localStorage.removeItem("dayflow_token");
+        localStorage.removeItem("dayflow_user");
+
+        setToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadUser();
+  }, [token]);
+
   const login = async (credentials) => {
     const data = await loginUser(credentials);
 
     localStorage.setItem("dayflow_token", data.token);
-    localStorage.setItem("dayflow_user", JSON.stringify(data.user));
+    localStorage.setItem(
+      "dayflow_user",
+      JSON.stringify(data.user)
+    );
 
     setToken(data.token);
     setUser(data.user);
@@ -29,7 +75,10 @@ export const AuthProvider = ({ children }) => {
     const data = await registerUser(userData);
 
     localStorage.setItem("dayflow_token", data.token);
-    localStorage.setItem("dayflow_user", JSON.stringify(data.user));
+    localStorage.setItem(
+      "dayflow_user",
+      JSON.stringify(data.user)
+    );
 
     setToken(data.token);
     setUser(data.user);
@@ -53,6 +102,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        loading,
         isAuthenticated: !!token,
       }}
     >

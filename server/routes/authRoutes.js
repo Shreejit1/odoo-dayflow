@@ -4,16 +4,20 @@ const {
   loginUser,
 } = require("../controllers/authController");
 
+const {
+  register,
+  login,
+  getMe,
+} = require("../controllers/authController");
+
+const authMiddleware = require("../middleware/authMiddleware");
+
 const router = express.Router();
 
-router.post("/register", registerUser);
-router.post("/login", loginUser);
+router.post("/register", register);
 
-router.get("/test", (req, res) => {
-  res.json({
-    success: true,
-    message: "Auth route working",
-  });
-});
+router.post("/login", login);
+
+router.get("/me", authMiddleware, getMe);
 
 module.exports = router;

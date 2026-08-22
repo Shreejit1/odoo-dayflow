@@ -1,135 +1,120 @@
-const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-const registerUser = async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
+const generateToken = (user) => {
+  return jwt.sign(
+    {
+      id: user._id,
+      role: user.role,
+      email: user.email,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "1d",
+    }
+  );
+};
 
-    // Validate required fields
+// REGISTER
+const register = async (req, res) => {
+  try {
+    const {
+      name,
+      email,
+      password,
+      role,
+      employeeId,
+      department,
+      designation,
+      phone,
+    } = req.body;
+
     if (!name || !email || !password) {
       return res.status(400).json({
-        success: false,
-        message: "Name, email, and password are required",
+        message: "Name, email and password are required",
       });
     }
 
-    const trimmedName = name.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // Validate name
-    if (trimmedName.length < 2 || trimmedName.length > 100) {
-      return res.status(400).json({
-        success: false,
-        message: "Name must be between 2 and 100 characters",
-      });
-    }
-
-    // Validate password
-    if (password.length < 8) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be at least 8 characters",
-      });
-    }
-
-    // Check whether the account already exists
     const existingUser = await User.findOne({
-      email: normalizedEmail,
+      email: email.toLowerCase(),
     });
 
     if (existingUser) {
       return res.status(409).json({
-        success: false,
-        message: "An account with this email already exists",
+        message: "User already exists",
       });
     }
 
-    // Hash password before storing it
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Public registration always creates an employee.
-    // HR accounts must be provisioned separately.
     const user = await User.create({
-      name: trimmedName,
-      email: normalizedEmail,
+      name,
+      email: email.toLowerCase(),
       password: hashedPassword,
-      role: "employee",
+      role: role || "employee",
+      employeeId,
+      department,
+      designation,
+      phone,
     });
 
-    return res.status(201).json({
-      success: true,
-      message: "User registered successfully",
+    const token = generateToken(user);
+
+    res.status(201).json({
+      message: "Registration successful",
+      token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
-        isVerified: user.isVerified,
+        employeeId: user.employeeId,
+        department: user.department,
+        designation: user.designation,
+        phone: user.phone,
       },
     });
   } catch (error) {
-    console.error("Registration error:", error);
-
-    // Handle MongoDB duplicate-key errors safely
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: "An account with this email already exists",
-      });
-    }
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to register user",
+    res.status(500).json({
+      message: "Registration failed",
+      error: error.message,
     });
   }
 };
-const loginUser = async (req, res) => {
+
+// LOGIN
+const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({
-        success: false,
         message: "Email and password are required",
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const user = await User.findOne({ email: normalizedEmail }).select(
-      "+password"
-    );
+    const user = await User.findOne({
+      email: email.toLowerCase(),
+    });
 
     if (!user) {
       return res.status(401).json({
-        success: false,
         message: "Invalid email or password",
       });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const passwordMatch = await bcrypt.compare(password, user.password);
 
-    if (!isPasswordValid) {
+    if (!passwordMatch) {
       return res.status(401).json({
-        success: false,
         message: "Invalid email or password",
       });
     }
-    const token = jwt.sign(
-  {
-    userId: user._id,
-    role: user.role,
-  },
-  process.env.JWT_SECRET,
-  {
-    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
-  }
-    );
 
-    return res.status(200).json({
-      success: true,
+    const token = generateToken(user);
+
+    res.status(200).json({
       message: "Login successful",
       token,
       user: {
@@ -137,20 +122,43 @@ const loginUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        isVerified: user.isVerified,
+        employeeId: user.employeeId,
+        department: user.department,
+        designation: user.designation,
+        phone: user.phone,
       },
     });
   } catch (error) {
-    console.error("Login error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to login",
+    res.status(500).json({
+      message: "Login failed",
+      error: error.message,
     });
   }
 };
 
+
+const getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch profile",
+      error: error.message,
+    });
+  }
+};
 module.exports = {
-  registerUser,
-  loginUser,
+  register,
+  login,
+  getMe,
 };

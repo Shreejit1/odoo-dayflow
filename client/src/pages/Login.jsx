@@ -28,11 +28,21 @@ function Login() {
     setLoading(true);
 
     try {
-      await login(formData);
-      navigate("/dashboard");
+      const data = await login(formData);
+
+      // Redirect according to user role
+      if (
+        data.user.role === "hr" ||
+        data.user.role === "admin"
+      ) {
+        navigate("/hr");
+      } else {
+        navigate("/dashboard");
+      }
     } catch (error) {
       setError(
-        error.response?.data?.message || "Login failed"
+        error.response?.data?.message ||
+          "Login failed"
       );
     } finally {
       setLoading(false);
@@ -43,11 +53,18 @@ function Login() {
     <div className="auth-page">
       <div className="auth-card">
         <h1>Dayflow</h1>
-        <p>Human Resource Management System</p>
+
+        <p>
+          Human Resource Management System
+        </p>
 
         <h2>Login</h2>
 
-        {error && <div className="error-message">{error}</div>}
+        {error && (
+          <div className="error-message">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <input
@@ -68,16 +85,24 @@ function Login() {
             required
           />
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
+          <button
+            type="submit"
+            disabled={loading}
+          >
+            {loading
+              ? "Logging in..."
+              : "Login"}
           </button>
         </form>
 
         <p>
           Don't have an account?{" "}
+
           <button
             type="button"
-            onClick={() => navigate("/register")}
+            onClick={() =>
+              navigate("/register")
+            }
           >
             Register
           </button>
