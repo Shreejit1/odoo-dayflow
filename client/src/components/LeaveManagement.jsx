@@ -18,12 +18,23 @@ function LeaveManagement() {
     setStatus("Pending");
   };
 
+  const approveLeave = () => {
+    setStatus("Approved");
+  };
+
+  const rejectLeave = () => {
+    setStatus("Rejected");
+  };
+
   return (
     <div>
       <h2>Leave Management</h2>
 
+      <h3>Employee - Apply for Leave</h3>
+
       <form onSubmit={applyLeave}>
         <label>Leave Type</label>
+
         <select
           value={leaveType}
           onChange={(e) => setLeaveType(e.target.value)}
@@ -34,40 +45,58 @@ function LeaveManagement() {
           <option value="Earned Leave">Earned Leave</option>
         </select>
 
-        <br /><br />
+        <br />
+        <br />
 
         <label>From Date</label>
+
         <input
           type="date"
           value={fromDate}
           onChange={(e) => setFromDate(e.target.value)}
         />
 
-        <br /><br />
+        <br />
+        <br />
 
         <label>To Date</label>
+
         <input
           type="date"
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
         />
 
-        <br /><br />
+        <br />
+        <br />
 
         <label>Reason</label>
+
         <br />
+
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="Enter reason for leave"
         />
 
-        <br /><br />
+        <br />
+        <br />
 
         <button type="submit">Apply for Leave</button>
       </form>
 
       <h3>Leave Status: {status}</h3>
+
+      {status === "Pending" && (
+        <div>
+          <h3>HR Approval</h3>
+
+          <button onClick={approveLeave}>Approve</button>
+
+          <button onClick={rejectLeave}>Reject</button>
+        </div>
+      )}
     </div>
   );
 }
